@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">STIX</string>
+    <string name="brand_sub">استيكرات واتساب</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_search">بحث</string>
+    <string name="nav_about">التطبيق</string>
+
+    <string name="hero_eyebrow">منصة استيكرات مجتمعية</string>
+    <string name="hero_title">استيكرات مصرية\nتتضاف لواتساب</string>
+    <string name="hero_lead">اختار باك من المنصة، والتطبيق يضيفه لواتساب على طول.</string>
+    <string name="hero_cta">استكشف الباكات</string>
+
+    <string name="stat_packs">باك</string>
+    <string name="stat_stickers">استيكر</string>
+    <string name="stat_creators">منشئ</string>
+
+    <string name="section_trend">ترند</string>
+    <string name="section_all">كل الباكات</string>
+    <string name="section_cats">الأقسام</string>
+
+    <string name="search_hint">دوّر على باك بالاسم</string>
+    <string name="search_empty">مفيش باك بالاسم ده</string>
+    <string name="search_idle">اكتب اسم الباك</string>
+
+    <string name="pack_by">من</string>
+    <string name="pack_stickers">استيكر</string>
+    <string name="pack_installs">تحميل</string>
+    <string name="pack_add_wa">أضف لواتساب</string>
+    <string name="pack_added">متضاف في واتساب</string>
+    <string name="pack_retry">جرّب تاني</string>
+    <string name="pack_loading">بنحمّل الباك…</string>
+    <string name="pack_loading_sub">بننزّل الاستيكرات ونتأكد إنها مطابقة لشروط واتساب.</string>
+    <string name="pack_sticker_wall">الاستيكرات</string>
+
+    <string name="err_no_wa">واتساب مش متثبت على الجهاز. نزّل واتساب الأول وبعدين جرّب تاني.</string>
+    <string name="err_load">مش قادر أجيب الباك. اتأكد من النت وجرّب تاني.</string>
+    <string name="err_rules">الباك مش مطابق لشروط واتساب:</string>
+    <string name="err_download">نزول الاستيكرات فشل. جرّب تاني.</string>
+    <string name="wa_opened">واتساب فتح. اضغط Add عشان تخلص الإضافة.</string>
+    <string name="wa_not_added">واتساب اتقفل من غير ما تضيف الباك.</string>
+
+    <string name="about_title">التطبيق</string>
+    <string name="about_version">الإصدار</string>
+    <string name="about_update">تحقق من التحديث</string>
+    <string name="about_update_checking">بندوّر على تحديث…</string>
+    <string name="about_update_none">انت على أحدث إصدار.</string>
+    <string name="about_update_failed">مش قادر أتحقق من التحديث دلوقتي. جرّب تاني.</string>
+    <string name="about_update_found_short">فيه تحديث جديد</string>
+    <string name="about_update_found">فيه تحديث جديد: %1$s</string>
+    <string name="about_update_install">نزّل وثبّت</string>
+    <string name="about_update_downloading">بننزّل التحديث…</string>
+    <string name="about_update_ready">التحديث اتنزّل، افتح المثبّت.</string>
+    <string name="about_update_perm">فعّل «تثبيت تطبيقات مجهولة» للتطبيق ده عشان التحديث يثبت.</string>
+    <string name="about_update_fail_dl">تنزيل التحديث فشل. جرّب تاني.</string>
+
+    <string name="about_how_title">إزاي تضيف باك؟</string>
+    <string name="about_how_1">افتح الباك من الرئيسية واضغط «أضف لواتساب».</string>
+    <string name="about_how_2">واتساب هيسألك تأكيد الإضافة، اضغط Add.</string>
+    <string name="about_how_3">هتلاقي الباك في تابة الاستيكرات جوه واتساب.</string>
+
+    <string name="about_source">المنصة</string>
+    <string name="about_refresh">تحديث</string>
+    <string name="generic_retry">جرّب تاني</string>
+    <string name="close">قفل</string>
+</resources>

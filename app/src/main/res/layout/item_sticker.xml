@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dev.codixa.stix.ui.AspectFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_tile"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/sticker_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+</dev.codixa.stix.ui.AspectFrame>

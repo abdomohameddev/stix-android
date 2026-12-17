@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink0">#050506</color>
+    <color name="ink1">#0A0A0C</color>
+    <color name="ink2">#0E0E11</color>
+    <color name="ink3">#141418</color>
+    <color name="ink4">#1B1B21</color>
+    <color name="line">#0EFFFFFF</color>
+    <color name="line2">#17FFFFFF</color>
+    <color name="line3">#29FFFFFF</color>
+    <color name="text">#EDEDF2</color>
+    <color name="text2">#8E8E9A</color>
+    <color name="text3">#5C5C68</color>
+    <color name="violet300">#B9A6FF</color>
+    <color name="violet400">#9C86FF</color>
+    <color name="violet500">#7C5CFF</color>
+    <color name="violet600">#6B45F5</color>
+    <color name="violet700">#5533D6</color>
+    <color name="yellow300">#FFE08A</color>
+    <color name="yellow400">#FFD25E</color>
+    <color name="yellow500">#FFC02E</color>
+    <color name="wa300">#5CF08F</color>
+    <color name="wa500">#25D366</color>
+    <color name="wa700">#128C7E</color>
+    <color name="danger">#FF5C7A</color>
+    <color name="ok">#34D399</color>
+    <color name="warn">#FFB020</color>
+</resources>
