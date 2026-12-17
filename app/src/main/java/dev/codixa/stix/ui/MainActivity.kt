@@ -212,6 +212,15 @@ class MainActivity : Activity() {
         styleNav("fav", index == 3)
         styleNav("account", index == 4)
 
+        val shown = when (index) {
+            0 -> homeList
+            1 -> exploreView
+            2 -> searchView
+            3 -> favoritesView
+            else -> accountView
+        }
+        Motion.crossFade(shown)
+
         when (index) {
             1 -> loadExplore()
             2 -> searchInput.requestFocus()

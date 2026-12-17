@@ -1,14 +1,11 @@
 package dev.codixa.stix.ui
 
-import android.animation.ObjectAnimator
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -25,63 +22,23 @@ class LoginActivity : Activity() {
         setContentView(R.layout.activity_login)
 
         val logo = findViewById<ImageView>(R.id.logo)
+        val card = findViewById<View>(R.id.login_card)
         val title = findViewById<TextView>(R.id.title)
         val tagline = findViewById<TextView>(R.id.tagline)
         val google = findViewById<View>(R.id.btn_google)
         val skip = findViewById<View>(R.id.btn_skip)
         val note = findViewById<TextView>(R.id.login_note)
 
-        listOf(title, tagline, google, skip, note).forEach {
-            it.alpha = 0f
-            it.translationY = 26f
-        }
-        logo.alpha = 0f
-        logo.scaleX = 0.72f
-        logo.scaleY = 0.72f
-        logo.animate().alpha(1f).scaleX(1f).scaleY(1f)
-            .setDuration(560).setInterpolator(DecelerateInterpolator()).start()
-
-        fun enter(view: View, delay: Long) {
-            view.animate().alpha(1f).translationY(0f)
-                .setStartDelay(delay).setDuration(460)
-                .setInterpolator(DecelerateInterpolator()).start()
-        }
-        enter(title, 130)
-        enter(tagline, 230)
-        enter(google, 360)
-        enter(skip, 450)
-        enter(note, 560)
-
-        ObjectAnimator.ofFloat(logo, "translationY", 0f, -9f).apply {
-            duration = 2400
-            repeatMode = ObjectAnimator.REVERSE
-            repeatCount = ObjectAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
-        }
-
-        val pager = findViewById<ViewPager2>(R.id.onboarding)
-        val slides = listOf(
-            "استيكرات مصرية" to "باكات من ناس زيك، جاهزة تتضاف لواتساب.",
-            "إضافة بضغطة" to "اختار الباك، التطبيق ينزّله وواتساب يسألك تأكيد.",
-            "احفظ اللي يعجبك" to "سجّل دخول عشان محفوظاتك تفضل معاك على أي جهاز."
-        )
-        pager.adapter = OnboardingAdapter(slides)
-        val dots = listOf(
-            findViewById<View>(R.id.dot1),
-            findViewById<View>(R.id.dot2),
-            findViewById<View>(R.id.dot3)
-        )
-        fun paintDots(active: Int) {
-            // the container already flows right to left, so index order matches page order
-            dots.forEachIndexed { index, dot ->
-                dot.setBackgroundResource(if (index == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
+        // Edupro's splash -> auth motion: the emblem springs from 0.96 and the card
+        // rises 56dp into place after a 250ms hold. Same springs, same order.
+        logo.postDelayed({
+            Motion.enterSplash(logo)
+            Motion.enterCard(card, resources.displayMetrics.density)
+            listOf(title, tagline, google, skip, note).forEachIndexed { index, view ->
+                view.alpha = 0f
+                view.animate().alpha(1f).setStartDelay(120L * index).setDuration(260).start()
             }
-        }
-        paintDots(0)
-        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) = paintDots(position)
-        })
+        }, Motion.SPLASH_HOLD_MS)
 
         google.setOnClickListener { startGoogleSignIn() }
         skip.setOnClickListener {
