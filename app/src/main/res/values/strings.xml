@@ -10,7 +10,10 @@
     <string name="hero_eyebrow">منصة استيكرات مجتمعية</string>
     <string name="hero_title">استيكرات مصرية\nتتضاف لواتساب</string>
     <string name="hero_lead">اختار باك من المنصة، والتطبيق يضيفه لواتساب على طول.</string>
-    <string name="hero_cta">استكشف الباكات</string>
+    <string name="hero_cta">+ استكشف</string>
+    <string name="hero_back_text">%1$d باك محفوظ</string>
+    <string name="greeting_hello">أهلاً %1$s!</string>
+    <string name="greeting_sub">%1$d باك • %2$d استيكر</string>
 
     <string name="stat_packs">باك</string>
     <string name="stat_stickers">استيكر</string>

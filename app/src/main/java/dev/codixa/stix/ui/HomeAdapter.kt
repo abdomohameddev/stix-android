@@ -14,6 +14,9 @@ import dev.codixa.stix.net.PackSummary
 import dev.codixa.stix.net.Stats
 
 sealed interface Row {
+    data class Greeting(val title: String, val subtitle: String) : Row
+    data object Quick : Row
+    data class PanelHeader(val title: String, val count: String) : Row
     data object Hero : Row
     data object Chips : Row
     data object Skeleton : Row
@@ -30,12 +33,15 @@ class HomeAdapter(
     private val onCategory: (String?) -> Unit,
     private val onCta: () -> Unit,
     private val onRetry: () -> Unit,
-    private val onLongPress: (PackSummary) -> Unit
+    private val onLongPress: (PackSummary) -> Unit,
+    private val onQuick: (Int) -> Unit,
+    private val onHeroAction: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val rows = mutableListOf<Row>()
 
     var stats: Stats? = null
+    var savedCount: Int = 0
     var categories: List<Category> = emptyList()
     var selectedCategory: String? = null
     var trendingFullSpan = true
@@ -56,6 +62,9 @@ class HomeAdapter(
     override fun getItemCount(): Int = rows.size
 
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
+        is Row.Greeting -> T_GREETING
+        is Row.Quick -> T_QUICK
+        is Row.PanelHeader -> T_PANEL
         is Row.Hero -> T_HERO
         is Row.Chips -> T_CHIPS
         is Row.Skeleton -> T_SKELETON
@@ -68,6 +77,9 @@ class HomeAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
+            T_GREETING -> SimpleHolder(inflater.inflate(R.layout.item_greeting, parent, false))
+            T_QUICK -> SimpleHolder(inflater.inflate(R.layout.item_quick, parent, false))
+            T_PANEL -> SimpleHolder(inflater.inflate(R.layout.item_panel_header, parent, false))
             T_HERO -> SimpleHolder(inflater.inflate(R.layout.item_hero, parent, false))
             T_CHIPS -> SimpleHolder(inflater.inflate(R.layout.item_chips, parent, false))
             T_SKELETON -> SimpleHolder(inflater.inflate(R.layout.item_skeleton, parent, false))
@@ -81,6 +93,15 @@ class HomeAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val view = holder.itemView
         when (val row = rows[position]) {
+            is Row.Greeting -> {
+                view.findViewById<TextView>(R.id.greeting_title).text = row.title
+                view.findViewById<TextView>(R.id.greeting_sub).text = row.subtitle
+            }
+            is Row.Quick -> bindQuick(view)
+            is Row.PanelHeader -> {
+                view.findViewById<TextView>(R.id.panel_title).text = row.title
+                view.findViewById<TextView>(R.id.panel_count).text = row.count
+            }
             is Row.Hero -> bindHero(view)
             is Row.Chips -> bindChips(view)
             is Row.Skeleton -> {
@@ -110,35 +131,57 @@ class HomeAdapter(
     }
 
     private fun bindHero(view: View) {
-        val container = view.findViewById<LinearLayout>(R.id.hero_stats)
-        container.removeAllViews()
         val s = stats
+        view.findViewById<TextView>(R.id.stat_packs).text = (s?.packs ?: 0).toString()
+        view.findViewById<TextView>(R.id.stat_stickers).text = (s?.stickers ?: 0).toString()
+        view.findViewById<TextView>(R.id.stat_creators).text = (s?.creators ?: 0).toString()
+        view.findViewById<TextView>(R.id.hero_back_text).text =
+            view.context.getString(R.string.hero_back_text, savedCount)
+        view.findViewById<View>(R.id.hero_action).setOnClickListener { onHeroAction() }
+        view.findViewById<View>(R.id.hero_back_star).setOnClickListener { onQuick(3) }
+    }
+
+    private fun bindQuick(view: View) {
+        val container = view.findViewById<LinearLayout>(R.id.quick_row)
+        container.removeAllViews()
         val items = listOf(
-            (s?.packs ?: 0).toString() to view.context.getString(R.string.stat_packs),
-            (s?.stickers ?: 0).toString() to view.context.getString(R.string.stat_stickers),
-            (s?.creators ?: 0).toString() to view.context.getString(R.string.stat_creators)
+            Triple("🔎", view.context.getString(R.string.nav_explore), R.drawable.bg_ring_v),
+            Triple("⌕", view.context.getString(R.string.nav_search), R.drawable.bg_ring_y),
+            Triple("🔖", view.context.getString(R.string.nav_saved), R.drawable.bg_ring_g),
+            Triple("👤", view.context.getString(R.string.nav_account), R.drawable.bg_ring_b)
         )
-        items.forEach { (value, label) ->
+        items.forEachIndexed { index, (emoji, label, ring) ->
             val col = LinearLayout(view.context)
             col.orientation = LinearLayout.VERTICAL
+            col.gravity = android.view.Gravity.CENTER
             col.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
 
-            val v = TextView(view.context)
-            v.text = value
-            v.setTextColor(Color.WHITE)
-            v.textSize = 26f
-            v.typeface = androidx.core.content.res.ResourcesCompat.getFont(view.context, R.font.plex_bold)
-            col.addView(v)
+            val circle = TextView(view.context)
+            circle.text = emoji
+            circle.textSize = 16f
+            circle.gravity = android.view.Gravity.CENTER
+            circle.background = view.context.getDrawable(ring)
+            val size = dp(view.context, 52)
+            circle.layoutParams = LinearLayout.LayoutParams(size, size)
+            col.addView(circle)
 
-            val k = TextView(view.context)
-            k.text = label
-            k.setTextColor(Color.parseColor("#B8FFFFFF"))
-            k.textSize = 10.5f
-            col.addView(k)
+            val text = TextView(view.context)
+            text.text = label
+            text.textSize = 11f
+            text.setTextColor(Color.parseColor("#8E8E9A"))
+            text.gravity = android.view.Gravity.CENTER
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.topMargin = dp(view.context, 7)
+            text.layoutParams = lp
+            col.addView(text)
+
+            col.setOnClickListener { onQuick(index) }
             container.addView(col)
         }
-        view.findViewById<View>(R.id.hero_cta).setOnClickListener { onCta() }
     }
+
+    private fun dp(context: android.content.Context, value: Int): Int =
+        (value * context.resources.displayMetrics.density).toInt()
 
     private fun bindChips(view: View) {
         val container = view.findViewById<LinearLayout>(R.id.chip_row)
@@ -191,6 +234,9 @@ class HomeAdapter(
     class SimpleHolder(view: View) : RecyclerView.ViewHolder(view)
 
     companion object {
+        private const val T_GREETING = 7
+        private const val T_QUICK = 8
+        private const val T_PANEL = 9
         private const val T_HERO = 0
         private const val T_CHIPS = 1
         private const val T_SECTION = 2

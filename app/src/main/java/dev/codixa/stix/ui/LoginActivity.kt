@@ -10,7 +10,9 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.viewpager2.widget.ViewPager2
 import dev.codixa.stix.R
 import androidx.browser.customtabs.CustomTabsIntent
 import dev.codixa.stix.net.Api
@@ -58,6 +60,30 @@ class LoginActivity : Activity() {
             start()
         }
 
+        val pager = findViewById<ViewPager2>(R.id.onboarding)
+        val slides = listOf(
+            "استيكرات مصرية" to "باكات من ناس زيك، جاهزة تتضاف لواتساب.",
+            "إضافة بضغطة" to "اختار الباك، التطبيق ينزّله وواتساب يسألك تأكيد.",
+            "احفظ اللي يعجبك" to "سجّل دخول عشان محفوظاتك تفضل معاك على أي جهاز."
+        )
+        pager.adapter = OnboardingAdapter(slides)
+        val dots = findViewById<LinearLayout>(R.id.dots)
+        fun paintDots(active: Int) {
+            dots.removeAllViews()
+            repeat(slides.size) { i ->
+                val dot = View(this)
+                val lp = LinearLayout.LayoutParams(dp(7), dp(7))
+                lp.marginEnd = dp(6)
+                dot.layoutParams = lp
+                dot.setBackgroundResource(if (i == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
+                dots.addView(dot)
+            }
+        }
+        paintDots(0)
+        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = paintDots(position)
+        })
+
         google.setOnClickListener { startGoogleSignIn() }
         skip.setOnClickListener {
             Session.setSkippedLogin(this, true)
@@ -82,6 +108,8 @@ class LoginActivity : Activity() {
             }
         }
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun openMain() {
         startActivity(Intent(this, MainActivity::class.java))

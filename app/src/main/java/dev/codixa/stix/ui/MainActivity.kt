@@ -96,7 +96,16 @@ class MainActivity : Activity() {
             onCategory = { slug -> categoryFilter = slug; rebuild() },
             onCta = { scrollToGrid() },
             onRetry = { loadAttempt = 0; load(force = true) },
-            onLongPress = { toggleFavorite(it) }
+            onLongPress = { toggleFavorite(it) },
+            onQuick = { index ->
+                when (index) {
+                    0 -> selectTab(1)
+                    1 -> selectTab(2)
+                    2 -> selectTab(3)
+                    else -> selectTab(4)
+                }
+            },
+            onHeroAction = { selectTab(1) }
         )
         val lm = GridLayoutManager(this, 2)
         lm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -213,6 +222,7 @@ class MainActivity : Activity() {
         val color = getColor(if (active) R.color.ink0 else R.color.text3)
         icon.imageTintList = ColorStateList.valueOf(color)
         label.setTextColor(color)
+        label.visibility = if (active) View.VISIBLE else View.GONE
         label.typeface = androidx.core.content.res.ResourcesCompat.getFont(
             this, if (active) R.font.plex_semibold else R.font.plex_medium
         )
@@ -263,8 +273,20 @@ class MainActivity : Activity() {
 
     private fun rebuild() {
         val rows = mutableListOf<Row>()
+        val firstName = Session.profile(this)?.name?.trim()?.split(" ")?.firstOrNull()
+            ?.takeIf { it.isNotBlank() } ?: getString(R.string.account_guest)
+        val packsCount = stats?.packs ?: packs.size
+        val stickersCount = stats?.stickers ?: packs.sumOf { it.stickerCount }
+        rows.add(
+            Row.Greeting(
+                getString(R.string.greeting_hello, firstName),
+                getString(R.string.greeting_sub, packsCount, stickersCount)
+            )
+        )
         rows.add(Row.Hero)
+        rows.add(Row.Quick)
         homeAdapter.stats = stats
+        homeAdapter.savedCount = Favorites.items(this).size
         homeAdapter.categories = categories
         homeAdapter.selectedCategory = categoryFilter
 
@@ -280,12 +302,8 @@ class MainActivity : Activity() {
         }
 
         rows.add(Row.Chips)
-        if (trending.isNotEmpty()) {
-            rows.add(Row.SectionRow(getString(R.string.section_trend)))
-            rows.add(Row.TrendRow(trending))
-        }
-        rows.add(Row.SectionRow(getString(R.string.section_all)))
         val filtered = packs.filter { categoryFilter == null || it.categorySlug == categoryFilter }
+        rows.add(Row.PanelHeader(getString(R.string.section_all), "${filtered.size} باك"))
         if (filtered.isEmpty()) {
             rows.add(Row.Message(getString(R.string.search_empty)))
         } else {
