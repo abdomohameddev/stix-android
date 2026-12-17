@@ -16,6 +16,7 @@ import dev.codixa.stix.net.Stats
 sealed interface Row {
     data object Hero : Row
     data object Chips : Row
+    data object Skeleton : Row
     data class SectionRow(val title: String) : Row
     data class TrendRow(val packs: List<PackSummary>) : Row
     data class PackRow(val pack: PackSummary) : Row
@@ -57,6 +58,7 @@ class HomeAdapter(
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
         is Row.Hero -> T_HERO
         is Row.Chips -> T_CHIPS
+        is Row.Skeleton -> T_SKELETON
         is Row.SectionRow -> T_SECTION
         is Row.TrendRow -> T_TREND
         is Row.PackRow -> T_PACK
@@ -68,6 +70,7 @@ class HomeAdapter(
         return when (viewType) {
             T_HERO -> SimpleHolder(inflater.inflate(R.layout.item_hero, parent, false))
             T_CHIPS -> SimpleHolder(inflater.inflate(R.layout.item_chips, parent, false))
+            T_SKELETON -> SimpleHolder(inflater.inflate(R.layout.item_skeleton, parent, false))
             T_SECTION -> SimpleHolder(inflater.inflate(R.layout.item_section, parent, false))
             T_TREND -> SimpleHolder(inflater.inflate(R.layout.item_trending, parent, false))
             T_MSG -> SimpleHolder(inflater.inflate(R.layout.item_message, parent, false))
@@ -80,6 +83,13 @@ class HomeAdapter(
         when (val row = rows[position]) {
             is Row.Hero -> bindHero(view)
             is Row.Chips -> bindChips(view)
+            is Row.Skeleton -> {
+                val pulse = android.animation.ObjectAnimator.ofFloat(view, "alpha", 0.35f, 1f)
+                pulse.duration = 850
+                pulse.repeatCount = android.animation.ObjectAnimator.INFINITE
+                pulse.repeatMode = android.animation.ObjectAnimator.REVERSE
+                pulse.start()
+            }
             is Row.SectionRow -> {
                 view.findViewById<TextView>(R.id.section_title).text = row.title
                 view.findViewById<TextView>(R.id.section_link).visibility = View.GONE
@@ -187,5 +197,6 @@ class HomeAdapter(
         private const val T_TREND = 3
         private const val T_PACK = 4
         private const val T_MSG = 5
+        private const val T_SKELETON = 6
     }
 }

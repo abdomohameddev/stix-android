@@ -15,7 +15,10 @@ object PackCard {
         root.findViewById<TextView>(R.id.pack_name).text = pack.name
         root.findViewById<TextView>(R.id.pack_count).text = "${pack.stickerCount} استيكر"
         root.findViewById<TextView>(R.id.pack_cat).text = pack.categoryName
-        root.setOnClickListener { onClick() }
+        root.findViewById<View>(R.id.pack_art)?.transitionName = "pack_art_${pack.id}"
+        root.setOnClickListener {
+            onClick()
+        }
         root.setOnLongClickListener {
             onLongClick?.invoke()
             onLongClick != null

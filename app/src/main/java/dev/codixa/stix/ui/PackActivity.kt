@@ -41,6 +41,7 @@ class PackActivity : Activity() {
     companion object {
         const val EXTRA_ID = "pack_id"
         const val EXTRA_NAME = "pack_name"
+        const val EXTRA_TRANSITION = "transition_name"
         private const val REQ_ADD = 200
     }
 
@@ -59,8 +60,17 @@ class PackActivity : Activity() {
     private val authority: String by lazy { StickerContentProvider.authorityFor(packageName) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        window.requestFeature(android.view.Window.FEATURE_ACTIVITY_TRANSITIONS)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pack)
+        window.sharedElementEnterTransition = android.transition.TransitionSet().apply {
+            addTransition(android.transition.ChangeBounds())
+            addTransition(android.transition.Fade())
+            duration = 320
+        }
+        intent.getStringExtra(EXTRA_TRANSITION)?.let { name ->
+            findViewById<View>(R.id.cover).transitionName = name
+        }
 
         lookupKey = intent.getStringExtra(EXTRA_ID).orEmpty()
         val fallbackName = intent.getStringExtra(EXTRA_NAME).orEmpty()

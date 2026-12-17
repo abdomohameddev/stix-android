@@ -268,12 +268,12 @@ class MainActivity : Activity() {
         homeAdapter.selectedCategory = categoryFilter
 
         if (packs.isEmpty()) {
-            val message = when {
-                loadError != null -> loadError!!
-                loading -> getString(R.string.pack_loading)
-                else -> getString(R.string.err_load)
+            if (loading && loadError == null) {
+                rows.add(Row.Skeleton)
+            } else {
+                val message = loadError ?: getString(R.string.err_load)
+                rows.add(Row.Message(message, action = loadError != null))
             }
-            rows.add(Row.Message(message, action = loadError != null))
             homeAdapter.submit(rows)
             return
         }
@@ -538,11 +538,18 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun openPack(pack: PackSummary) {
+    private fun openPack(pack: PackSummary, shared: View? = null) {
         val intent = Intent(this, PackActivity::class.java)
         intent.putExtra(PackActivity.EXTRA_ID, pack.slug)
         intent.putExtra(PackActivity.EXTRA_NAME, pack.name)
-        startActivity(intent)
+        if (shared != null && shared.transitionName != null) {
+            intent.putExtra(PackActivity.EXTRA_TRANSITION, shared.transitionName)
+            val options = android.app.ActivityOptions
+                .makeSceneTransitionAnimation(this, shared, shared.transitionName)
+            startActivity(intent, options.toBundle())
+        } else {
+            startActivity(intent)
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
