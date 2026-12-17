@@ -72,10 +72,11 @@ class LoginActivity : Activity() {
             dots.removeAllViews()
             repeat(slides.size) { i ->
                 val dot = View(this)
-                val lp = LinearLayout.LayoutParams(dp(7), dp(7))
+                val lp = LinearLayout.LayoutParams(dp(8), dp(8))
                 lp.marginEnd = dp(6)
                 dot.layoutParams = lp
                 dot.setBackgroundResource(if (i == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
+                dot.alpha = if (i == active) 1f else 0.8f
                 dots.addView(dot)
             }
         }

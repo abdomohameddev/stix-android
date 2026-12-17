@@ -146,6 +146,11 @@ class MainActivity : Activity() {
             if (currentTab == 4) refreshAccount()
         }
 
+        findViewById<View>(R.id.top_saved).setOnClickListener { selectTab(3) }
+        findViewById<View>(R.id.top_search).setOnClickListener { selectTab(2) }
+        findViewById<View>(R.id.top_categories).setOnClickListener { selectTab(1) }
+        findViewById<View>(R.id.top_avatar).setOnClickListener { selectTab(4) }
+
         findViewById<View>(R.id.nav_home).setOnClickListener { selectTab(0) }
         findViewById<View>(R.id.nav_explore).setOnClickListener { selectTab(1) }
         findViewById<View>(R.id.nav_search).setOnClickListener { selectTab(2) }
@@ -153,6 +158,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.nav_account).setOnClickListener { selectTab(4) }
 
         findViewById<TextView>(R.id.version_value).text = "الإصدار ${BuildConfig.VERSION_NAME}"
+        val avatar = findViewById<TextView>(R.id.top_avatar)
+        avatar.text = (Session.profile(this)?.name?.trim()?.take(1)).orEmpty().ifEmpty { "؟" }
         val site = findViewById<TextView>(R.id.site_link)
         site.text = "stix.codixa-labs.workers.dev"
         site.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Api.BASE))) }

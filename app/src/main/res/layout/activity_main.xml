@@ -19,34 +19,41 @@
             android:paddingEnd="18dp"
             android:paddingBottom="10dp">
 
+            <TextView
+                android:id="@+id/top_avatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_hero_front"
+                android:fontFamily="@font/plex_bold"
+                android:gravity="center"
+                android:text="؟"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
             <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:contentDescription="@null"
-                android:src="@mipmap/ic_launcher" />
+                android:id="@+id/top_saved"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_iconbtn"
+                android:contentDescription="@string/nav_saved"
+                android:padding="11dp"
+                android:src="@drawable/ic_star" />
 
-            <LinearLayout
+            <ImageView
+                android:id="@+id/top_search"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_iconbtn"
+                android:contentDescription="@string/nav_search"
+                android:padding="11dp"
+                android:src="@drawable/ic_search" />
+
+            <View
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/plex_bold"
-                    android:letterSpacing="0.06"
-                    android:text="@string/app_name"
-                    android:textColor="@color/text"
-                    android:textSize="19sp" />
-
-                <TextView
-                    style="@style/Small"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/brand_sub" />
-            </LinearLayout>
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <ImageView
                 android:id="@+id/btn_refresh"
@@ -54,8 +61,18 @@
                 android:layout_height="42dp"
                 android:background="@drawable/bg_iconbtn"
                 android:contentDescription="@string/about_refresh"
-                android:padding="10dp"
+                android:padding="11dp"
                 android:src="@drawable/ic_refresh" />
+
+            <ImageView
+                android:id="@+id/top_categories"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_iconbtn"
+                android:contentDescription="@string/nav_explore"
+                android:padding="11dp"
+                android:src="@drawable/ic_grid" />
         </LinearLayout>
 
         <FrameLayout
