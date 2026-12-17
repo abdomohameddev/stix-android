@@ -110,7 +110,8 @@ object Api {
                 id = id,
                 name = name.ifEmpty { username },
                 username = username,
-                avatarUrl = o.optString("avatar_url").ifEmpty { o.optString("avatarUrl") }
+                avatarUrl = o.optString("avatar_url").ifEmpty { o.optString("avatarUrl") },
+                email = o.optString("email")
             )
         } catch (e: Exception) {
             null

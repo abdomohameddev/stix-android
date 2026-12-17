@@ -7,7 +7,8 @@ data class Profile(
     val id: String,
     val name: String,
     val username: String,
-    val avatarUrl: String
+    val avatarUrl: String,
+    val email: String = ""
 )
 
 /** Keeps the platform session cookie and the signed-in profile on the device. */
@@ -39,7 +40,8 @@ object Session {
                 id = o.optString("id"),
                 name = o.optString("name"),
                 username = o.optString("username"),
-                avatarUrl = o.optString("avatarUrl")
+                avatarUrl = o.optString("avatarUrl"),
+                email = o.optString("email")
             )
         } catch (e: Exception) {
             null

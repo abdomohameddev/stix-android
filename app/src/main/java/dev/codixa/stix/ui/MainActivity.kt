@@ -516,17 +516,17 @@ class MainActivity : Activity() {
         val name = profile?.name?.takeIf { it.isNotBlank() } ?: getString(R.string.account_guest)
         findViewById<TextView>(R.id.account_name).text = name
         findViewById<TextView>(R.id.account_username).text =
-            profile?.username?.takeIf { it.isNotBlank() }?.let { "@$it" }.orEmpty()
+            profile?.username?.takeIf { it.isNotBlank() }?.let { "@$it" } ?: getString(R.string.account_guest_hint)
+        findViewById<TextView>(R.id.account_email).text = profile?.email.orEmpty()
         findViewById<TextView>(R.id.account_avatar).text = name.trim().take(1).ifEmpty { "؟" }
+        findViewById<TextView>(R.id.account_role).text =
+            getString(if (signedIn) R.string.account_role_member else R.string.account_role_guest)
         findViewById<View>(R.id.account_hint).visibility = if (signedIn) View.GONE else View.VISIBLE
+        (findViewById<View>(R.id.account_hint) as TextView).text = getString(R.string.account_signed_out)
         findViewById<View>(R.id.btn_sign_in).visibility = if (signedIn) View.GONE else View.VISIBLE
         findViewById<View>(R.id.btn_sign_out).visibility = if (signedIn) View.VISIBLE else View.GONE
-        (findViewById<View>(R.id.account_hint) as TextView).text = getString(R.string.account_signed_out)
 
-        val statsRow = findViewById<LinearLayout>(R.id.account_stats)
-        statsRow.removeAllViews()
-        statsRow.addView(statView(Favorites.items(this).size.toString(), getString(R.string.account_saved)))
-        statsRow.addView(statView("—", getString(R.string.account_packs)))
+        buildSettings(Favorites.items(this).size, null)
 
         val cookie = Session.cookie(this) ?: run {
             myPacksAdapter.submit(emptyList())
@@ -551,17 +551,46 @@ class MainActivity : Activity() {
                 findViewById<TextView>(R.id.account_name).text = me.name
                 findViewById<TextView>(R.id.account_username).text =
                     me.username.takeIf { it.isNotBlank() }?.let { "@$it" }.orEmpty()
+                findViewById<TextView>(R.id.account_email).text = me.email
                 findViewById<TextView>(R.id.account_avatar).text = me.name.trim().take(1).ifEmpty { "؟" }
             }
             val rows = Api.myPackRows(cookie)
             myPacksAdapter.submit(rows.map { MyPackAdapter.Item(it.pack, statusLabel(it.status), it.rejection) })
             findViewById<View>(R.id.my_packs_empty).visibility =
                 if (rows.isEmpty()) View.VISIBLE else View.GONE
-            statsRow.removeAllViews()
-            statsRow.addView(statView(Favorites.items(this@MainActivity).size.toString(), getString(R.string.account_saved)))
-            statsRow.addView(statView(rows.size.toString(), getString(R.string.account_packs)))
+            buildSettings(Favorites.items(this@MainActivity).size, rows.size)
             rows.take(8).forEach { ensureDetail(it.pack.slug) }
         }
+    }
+
+    private fun buildSettings(saved: Int, myPacks: Int?) {
+        val container = findViewById<LinearLayout>(R.id.account_settings)
+        container.removeAllViews()
+        val inflater = android.view.LayoutInflater.from(this)
+        fun addRow(emoji: String, label: String, value: String, ring: Int) {
+            val row = inflater.inflate(R.layout.item_setting, container, false)
+            row.findViewById<TextView>(R.id.setting_icon).apply {
+                text = emoji
+                setBackgroundResource(ring)
+            }
+            row.findViewById<TextView>(R.id.setting_label).text = label
+            row.findViewById<TextView>(R.id.setting_value).text = value
+            container.addView(row)
+        }
+        addRow("★", getString(R.string.account_saved), saved.toString(), R.drawable.bg_ring_y)
+        if (myPacks != null) {
+            addRow("◧", getString(R.string.account_my_packs), myPacks.toString(), R.drawable.bg_ring_v)
+        }
+        addRow("ⓘ", getString(R.string.about_version), BuildConfig.VERSION_NAME, R.drawable.bg_ring_b)
+        val siteRow = inflater.inflate(R.layout.item_setting, container, false)
+        siteRow.findViewById<TextView>(R.id.setting_icon).apply {
+            text = "◎"
+            setBackgroundResource(R.drawable.bg_ring_g)
+        }
+        siteRow.findViewById<TextView>(R.id.setting_label).text = getString(R.string.about_source)
+        siteRow.findViewById<TextView>(R.id.setting_value).text = "stix.codixa-labs.workers.dev"
+        siteRow.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Api.BASE))) }
+        container.addView(siteRow)
     }
 
     private fun statusLabel(status: String): String = when (status) {

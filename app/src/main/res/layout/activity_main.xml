@@ -240,33 +240,26 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        style="@style/H1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/account_title" />
+                    android:orientation="vertical"
+                    android:paddingTop="6dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_hero_front"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="16dp">
+                        android:padding="18dp">
 
                         <TextView
                             android:id="@+id/account_avatar"
-                            android:layout_width="52dp"
-                            android:layout_height="52dp"
-                            android:background="@drawable/bg_hero"
+                            android:layout_width="62dp"
+                            android:layout_height="62dp"
+                            android:background="@drawable/bg_row_icon"
                             android:fontFamily="@font/plex_bold"
                             android:gravity="center"
                             android:textColor="#FFFFFF"
-                            android:textSize="18sp" />
+                            android:textSize="22sp" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -277,17 +270,44 @@
 
                             <TextView
                                 android:id="@+id/account_name"
-                                style="@style/H2"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content" />
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/plex_bold"
+                                android:letterSpacing="0.02"
+                                android:textColor="#FFFFFF"
+                                android:textSize="19sp" />
 
                             <TextView
                                 android:id="@+id/account_username"
-                                style="@style/Small"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp" />
+                                android:layout_marginTop="3dp"
+                                android:fontFamily="@font/plex_regular"
+                                android:textColor="#E0FFFFFF"
+                                android:textSize="12.5sp" />
+
+                            <TextView
+                                android:id="@+id/account_email"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="@font/plex_regular"
+                                android:textColor="#C0FFFFFF"
+                                android:textSize="11.5sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/account_role"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge"
+                            android:fontFamily="@font/plex_semibold"
+                            android:paddingStart="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <TextView
@@ -296,7 +316,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_panel"
                         android:padding="16dp"
                         android:visibility="gone" />
 
@@ -310,13 +330,14 @@
                         android:visibility="gone" />
 
                     <LinearLayout
-                        android:id="@+id/account_stats"
+                        android:id="@+id/account_settings"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_card"
-                        android:orientation="horizontal"
-                        android:padding="16dp" />
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_panel"
+                        android:orientation="vertical"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp" />
 
                     <TextView
                         style="@style/H2"
@@ -342,21 +363,36 @@
                         android:text="@string/account_no_packs"
                         android:visibility="gone" />
 
-                    <TextView
-                        android:id="@+id/btn_sign_out"
-                        style="@style/BtnGhost"
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="22dp"
-                        android:text="@string/account_sign_out"
-                        android:visibility="gone" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:background="@drawable/bg_panel"
+                        android:orientation="vertical"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp">
+
+                        <TextView
+                            android:id="@+id/btn_sign_out"
+                            style="@style/Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:fontFamily="@font/plex_semibold"
+                            android:gravity="center_vertical"
+                            android:paddingStart="18dp"
+                            android:paddingEnd="18dp"
+                            android:text="@string/account_sign_out"
+                            android:textColor="@color/danger"
+                            android:textSize="14sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/version_value"
                         style="@style/Small"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
+                        android:layout_marginTop="16dp"
                         android:gravity="center" />
 
                     <TextView
@@ -364,7 +400,7 @@
                         style="@style/Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center"
                         android:textColor="@color/violet300"
                         android:textSize="12.5sp" />

@@ -99,6 +99,9 @@
     <string name="account_saved">محفوظ</string>
     <string name="account_packs">باك</string>
     <string name="account_guest">زائر</string>
+    <string name="account_guest_hint">من غير حساب</string>
+    <string name="account_role_member">عضو</string>
+    <string name="account_role_guest">زائر</string>
 
     <string name="pack_save">احفظ الباك</string>
     <string name="pack_saved">محفوظ</string>
