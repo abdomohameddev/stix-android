@@ -115,5 +115,7 @@ jobs:
         if: always()
         with:
           name: stix-screens
-          path: shot-*.png
+          path: |
+            shot-*.png
+            rec.mp4
           if-no-files-found: warn
