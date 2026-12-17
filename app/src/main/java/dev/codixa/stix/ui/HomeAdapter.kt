@@ -83,7 +83,11 @@ class HomeAdapter(
                 view.findViewById<TextView>(R.id.section_link).visibility = View.GONE
             }
             is Row.TrendRow -> bindTrend(view, row.packs)
-            is Row.PackRow -> PackCard.bind(view, row.pack, imagesFor(row.pack.id)) { onPack(row.pack) }
+            is Row.PackRow -> {
+                val images = imagesFor(row.pack.id)
+                if (images == null) requestDetail(row.pack.id)
+                PackCard.bind(view, row.pack, images) { onPack(row.pack) }
+            }
             is Row.Message -> view.findViewById<TextView>(R.id.message_text).text = row.text
         }
     }
@@ -153,11 +157,13 @@ class HomeAdapter(
         container.removeAllViews()
         val inflater = LayoutInflater.from(view.context)
         packs.take(8).forEach { pack ->
+            val images = imagesFor(pack.id)
+            if (images == null) requestDetail(pack.id)
             val card = inflater.inflate(R.layout.item_pack, container, false)
             val lp = LinearLayout.LayoutParams(dp(168), ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.marginEnd = dp(12)
             card.layoutParams = lp
-            PackCard.bind(card, pack, imagesFor(pack.id)) { onPack(pack) }
+            PackCard.bind(card, pack, images) { onPack(pack) }
             container.addView(card)
         }
     }
