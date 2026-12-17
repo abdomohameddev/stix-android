@@ -23,9 +23,13 @@ adb shell input tap 540 2180
 sleep 3
 adb shell input tap 540 200
 sleep 2
-adb shell input text "stix"
+# the field is RTL, so adb insertion reverses latin: type the reverse to land on "stix"
+adb shell input text "xits"
 sleep 5
 adb exec-out screencap -p > shot-search.png
+# hide the keyboard so the nav bar is reachable for the next taps
+adb shell input keyevent 4
+sleep 2
 
 # حسابي tab
 adb shell input tap 108 2180
