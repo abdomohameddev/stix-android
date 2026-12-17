@@ -39,6 +39,8 @@ data class Category(val slug: String, val name: String, val count: Int)
 
 data class Stats(val packs: Int, val stickers: Int, val creators: Int)
 
+data class MyPack(val pack: PackSummary, val status: String, val rejection: String?)
+
 data class UpdateInfo(
     val versionCode: Int,
     val versionName: String,

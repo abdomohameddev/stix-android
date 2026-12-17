@@ -7,7 +7,10 @@ import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import dev.codixa.stix.R
 
-class StickerAdapter(private val urls: List<String>) : RecyclerView.Adapter<StickerAdapter.Holder>() {
+class StickerAdapter(
+    private val urls: List<String>,
+    private val onClick: (Int) -> Unit
+) : RecyclerView.Adapter<StickerAdapter.Holder>() {
 
     override fun getItemCount(): Int = urls.size
 
@@ -16,6 +19,7 @@ class StickerAdapter(private val urls: List<String>) : RecyclerView.Adapter<Stic
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         ImageLoader.load(holder.image, urls[position])
+        holder.itemView.setOnClickListener { onClick(position) }
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {

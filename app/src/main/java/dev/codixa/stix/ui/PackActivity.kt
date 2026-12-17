@@ -1,7 +1,13 @@
 package dev.codixa.stix.ui
 
 import android.app.Activity
+import android.app.DownloadManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -13,9 +19,13 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import dev.codixa.stix.R
 import dev.codixa.stix.net.Api
+import dev.codixa.stix.net.Favorites
 import dev.codixa.stix.net.PackDetail
+import dev.codixa.stix.net.PackSummary
+import dev.codixa.stix.net.Session
 import dev.codixa.stix.stickers.PackInvalidException
 import dev.codixa.stix.stickers.PackStore
 import dev.codixa.stix.stickers.StickerContentProvider
@@ -43,6 +53,8 @@ class PackActivity : Activity() {
     private lateinit var statusProgress: ProgressBar
     private var detail: PackDetail? = null
     private var busy = false
+    private var current: PackSummary? = null
+    private var stickerUrls: List<String> = emptyList()
 
     private val authority: String by lazy { StickerContentProvider.authorityFor(packageName) }
 
@@ -62,6 +74,10 @@ class PackActivity : Activity() {
         findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
 
         btnAdd.setOnClickListener { if (!busy) addToWhatsApp() }
+
+        findViewById<View>(R.id.btn_save).setOnClickListener { toggleSave() }
+        findViewById<View>(R.id.btn_share).setOnClickListener { sharePack() }
+        findViewById<View>(R.id.btn_download).setOnClickListener { downloadWastickers() }
 
         loadDetail()
     }
@@ -100,6 +116,7 @@ class PackActivity : Activity() {
 
     private fun bind(d: PackDetail) {
         val pack = d.pack
+        current = pack
         findViewById<TextView>(R.id.pack_title).text = pack.name
         findViewById<TextView>(R.id.pack_cat).text = pack.categoryName
         findViewById<TextView>(R.id.pack_desc).text = pack.description
@@ -133,9 +150,11 @@ class PackActivity : Activity() {
         }
         cover.addView(row)
 
+        stickerUrls = d.stickers.map { Api.imageUrl(it.key) }
         val list = findViewById<RecyclerView>(R.id.sticker_list)
         list.layoutManager = GridLayoutManager(this, 3)
-        list.adapter = StickerAdapter(d.stickers.map { Api.imageUrl(it.key) })
+        list.adapter = StickerAdapter(stickerUrls) { position -> openPager(position) }
+        refreshSaveState()
     }
 
     private fun metric(value: String, label: String): View {
@@ -159,6 +178,68 @@ class PackActivity : Activity() {
         l.textSize = 12f
         wrap.addView(l)
         return wrap
+    }
+
+    private fun toggleSave() {
+        val pack = current ?: return
+        val saved = Favorites.toggle(this, pack)
+        val cookie = Session.cookie(this)
+        if (cookie != null) scope.launch { Api.setFavorite(cookie, pack.id, saved) }
+        toast(getString(if (saved) R.string.saved_toast else R.string.removed_toast))
+        refreshSaveState()
+    }
+
+    private fun refreshSaveState() {
+        val pack = current ?: return
+        val saved = Favorites.isSaved(this, pack.id)
+        val button = findViewById<TextView>(R.id.btn_save)
+        button.text = getString(if (saved) R.string.pack_saved else R.string.pack_save)
+        button.setTextColor(getColor(if (saved) R.color.violet300 else R.color.text))
+    }
+
+    private fun sharePack() {
+        val pack = current ?: return
+        val url = Api.packPageUrl(pack.slug)
+        val send = Intent(Intent.ACTION_SEND)
+        send.type = "text/plain"
+        send.putExtra(Intent.EXTRA_TEXT, getString(R.string.pack_share_text, url))
+        startActivity(Intent.createChooser(send, getString(R.string.pack_share)))
+    }
+
+    private fun downloadWastickers() {
+        val pack = current ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 31)
+            return
+        }
+        val request = DownloadManager.Request(Uri.parse(Api.wastickersUrl(pack.id)))
+            .setTitle(pack.name)
+            .setDescription(getString(R.string.pack_download))
+            .setMimeType("application/octet-stream")
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "STIX-${pack.slug}.wastickers")
+        (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+        toast(getString(R.string.pack_download_started))
+    }
+
+    private fun openPager(startIndex: Int) {
+        if (stickerUrls.isEmpty()) return
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.setContentView(R.layout.dialog_pager)
+        val pager = dialog.findViewById<ViewPager2>(R.id.pager)
+        val counter = dialog.findViewById<TextView>(R.id.pager_counter)
+        pager.adapter = PagerAdapter(stickerUrls)
+        pager.setCurrentItem(startIndex, false)
+        counter.text = "${startIndex + 1} / ${stickerUrls.size}"
+        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                counter.text = "${position + 1} / ${stickerUrls.size}"
+            }
+        })
+        dialog.findViewById<View>(R.id.pager_close).setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     private fun refreshAddedState() {

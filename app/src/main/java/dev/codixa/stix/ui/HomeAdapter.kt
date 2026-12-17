@@ -28,7 +28,8 @@ class HomeAdapter(
     private val onPack: (PackSummary) -> Unit,
     private val onCategory: (String?) -> Unit,
     private val onCta: () -> Unit,
-    private val onRetry: () -> Unit
+    private val onRetry: () -> Unit,
+    private val onLongPress: (PackSummary) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val rows = mutableListOf<Row>()
@@ -87,7 +88,7 @@ class HomeAdapter(
             is Row.PackRow -> {
                 val images = imagesFor(row.pack.slug)
                 if (images == null) requestDetail(row.pack.slug)
-                PackCard.bind(view, row.pack, images) { onPack(row.pack) }
+                PackCard.bind(view, row.pack, images, { onPack(row.pack) }, { onLongPress(row.pack) })
             }
             is Row.Message -> {
                 view.findViewById<TextView>(R.id.message_text).text = row.text
@@ -169,7 +170,7 @@ class HomeAdapter(
             val lp = LinearLayout.LayoutParams(dp(168), ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.marginEnd = dp(12)
             card.layoutParams = lp
-            PackCard.bind(card, pack, images) { onPack(pack) }
+            PackCard.bind(card, pack, images, { onPack(pack) }, { onLongPress(pack) })
             container.addView(card)
         }
     }

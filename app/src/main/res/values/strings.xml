@@ -64,4 +64,46 @@
     <string name="about_refresh">تحديث</string>
     <string name="generic_retry">جرّب تاني</string>
     <string name="close">قفل</string>
+
+    <string name="login_tagline">استيكرات مصرية من المجتمع، تتضاف لواتساب</string>
+    <string name="login_google">دخول بجوجل</string>
+    <string name="login_skip">تصفح بدون حساب</string>
+    <string name="login_note">بنستخدم حساب جوجل بس عشان نحفظ باكاتك ومحفوظاتك.</string>
+    <string name="auth_checking">بنتأكد من الحساب…</string>
+    <string name="auth_failed">تسجيل الدخول مكتملش. جرّب تاني أو تابع من غير حساب.</string>
+    <string name="auth_no_browser">مفيش متصفح على الجهاز يفتح تسجيل الدخول. تقدر تتصفح من غير حساب.</string>
+
+    <string name="nav_explore">استكشف</string>
+    <string name="nav_saved">المحفوظات</string>
+    <string name="nav_account">حسابي</string>
+
+    <string name="fav_title">المحفوظات</string>
+    <string name="fav_empty">لسه مفيش باكات محفوظة. دوس مطول على أي باك عشان تحفظه.</string>
+    <string name="fav_count">%1$d باك محفوظ</string>
+
+    <string name="sort_new">جديد</string>
+    <string name="sort_downloads">الأكثر تحميلًا</string>
+    <string name="sort_trending">ترند</string>
+    <string name="cat_all">كل الأقسام</string>
+
+    <string name="account_title">حسابي</string>
+    <string name="account_signed_out">انت بتتصفح من غير حساب. سجّل دخول عشان تحفظ باكاتك وتتابع اللي رفعته.</string>
+    <string name="account_my_packs">باكاتي</string>
+    <string name="account_no_packs">مفيش باكات مرفوعة من حسابك لسه.</string>
+    <string name="account_sign_out">تسجيل الخروج</string>
+    <string name="account_saved">محفوظ</string>
+    <string name="account_packs">باك</string>
+    <string name="account_guest">زائر</string>
+
+    <string name="pack_save">احفظ الباك</string>
+    <string name="pack_saved">محفوظ</string>
+    <string name="pack_share">مشاركة</string>
+    <string name="pack_download">نزّل الملف</string>
+    <string name="pack_share_text">شوف باك الاستيكرات ده على STIX: %1$s</string>
+
+    <string name="search_results">%1$d نتيجة</string>
+    <string name="search_searching">بندوّر…</string>
+    <string name="pack_download_started">الباك بينزل في مجلد التنزيلات</string>
+    <string name="saved_toast">اتحفظ في المحفوظات</string>
+    <string name="removed_toast">اتشال من المحفوظات</string>
 </resources>
