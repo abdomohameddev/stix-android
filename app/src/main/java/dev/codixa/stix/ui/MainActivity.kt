@@ -328,12 +328,28 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun categoryEmoji(slug: String): String = when (slug) {
+        "animals" -> "🐱"
+        "football" -> "⚽"
+        "text" -> "💬"
+        "funny" -> "😂"
+        "love" -> "❤️"
+        "anime" -> "🎌"
+        "school" -> "🏫"
+        "drama" -> "🎭"
+        "food" -> "🍔"
+        "trend" -> "🔥"
+        else -> "✨"
+    }
+
     private fun buildCategoryGrid() {
         categoryGrid.removeAllViews()
-        val withPacks = categories
-        if (withPacks.isEmpty()) return
+        val sorted = categories.sortedByDescending { it.count }
+        val active = sorted.filter { it.count > 0 }
+        val empty = sorted.filter { it.count == 0 }
+
         var row: LinearLayout? = null
-        withPacks.forEachIndexed { index, cat ->
+        active.forEachIndexed { index, cat ->
             if (index % 2 == 0) {
                 row = LinearLayout(this)
                 row!!.orientation = LinearLayout.HORIZONTAL
@@ -343,10 +359,11 @@ class MainActivity : Activity() {
                 categoryGrid.addView(row)
             }
             val tile = TextView(this)
-            tile.text = "${cat.name}\n${cat.count} باك"
+            val selected = categoryFilter == cat.slug
+            tile.text = "${categoryEmoji(cat.slug)}  ${cat.name}\n${cat.count} باك"
             tile.textSize = 13f
-            tile.setTextColor(getColor(if (categoryFilter == cat.slug) R.color.violet300 else R.color.text))
-            tile.background = getDrawable(if (categoryFilter == cat.slug) R.drawable.bg_chip_active else R.drawable.bg_card)
+            tile.setTextColor(getColor(if (selected) R.color.text else R.color.text))
+            tile.background = getDrawable(if (selected) R.drawable.bg_chip_active else R.drawable.bg_card)
             tile.setPadding(dp(14), dp(12), dp(14), dp(12))
             val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             lp.marginEnd = dp(8)
@@ -359,6 +376,41 @@ class MainActivity : Activity() {
                 rebuild()
             }
             row!!.addView(tile)
+        }
+
+        if (empty.isNotEmpty()) {
+            val scroll = HorizontalScrollView(this)
+            scroll.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            scroll.isHorizontalScrollBarEnabled = false
+            val strip = LinearLayout(this)
+            strip.orientation = LinearLayout.HORIZONTAL
+            strip.setPadding(0, dp(10), 0, 0)
+            empty.forEach { cat ->
+                val chip = TextView(this)
+                chip.text = "${categoryEmoji(cat.slug)} ${cat.name}"
+                chip.textSize = 11.5f
+                chip.alpha = 0.55f
+                chip.gravity = android.view.Gravity.CENTER
+                chip.setTextColor(getColor(R.color.text2))
+                chip.background = getDrawable(R.drawable.bg_chip)
+                chip.setPadding(dp(12), dp(7), dp(12), dp(7))
+                val lp = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                lp.marginEnd = dp(8)
+                chip.layoutParams = lp
+                chip.setOnClickListener {
+                    categoryFilter = if (categoryFilter == cat.slug) null else cat.slug
+                    buildCategoryGrid()
+                    loadExplore()
+                    rebuild()
+                }
+                strip.addView(chip)
+            }
+            scroll.addView(strip)
+            categoryGrid.addView(scroll)
         }
     }
 

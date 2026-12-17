@@ -75,7 +75,7 @@
                     android:clipToPadding="false"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingBottom="96dp"
                     android:scrollbars="none" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
@@ -106,7 +106,7 @@
                     android:layout_height="0dp"
                     android:layout_weight="1"
                     android:clipToPadding="false"
-                    android:paddingBottom="16dp"
+                    android:paddingBottom="110dp"
                     android:scrollbars="none">
 
                     <LinearLayout
@@ -188,7 +188,7 @@
                     android:layout_marginTop="4dp"
                     android:layout_weight="1"
                     android:clipToPadding="false"
-                    android:paddingBottom="12dp"
+                    android:paddingBottom="96dp"
                     android:scrollbars="none" />
             </LinearLayout>
 
@@ -222,7 +222,7 @@
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
                     android:clipToPadding="false"
-                    android:paddingBottom="12dp"
+                    android:paddingBottom="96dp"
                     android:scrollbars="none" />
             </LinearLayout>
 
@@ -233,7 +233,7 @@
                 android:clipToPadding="false"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:paddingBottom="20dp"
+                android:paddingBottom="110dp"
                 android:scrollbars="none"
                 android:visibility="gone">
 
