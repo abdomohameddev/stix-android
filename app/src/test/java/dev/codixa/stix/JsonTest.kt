@@ -51,6 +51,22 @@ class JsonTest {
     }
 
     @Test
+    fun resolvesThePlatformApkPathAgainstTheApiHost() {
+        assertEquals(
+            "https://stix.codixa-labs.workers.dev/api/app/apk/1",
+            Updater.absoluteUrl("/api/app/apk/1")
+        )
+        assertEquals(
+            "https://stix.codixa-labs.workers.dev/api/app/apk/1",
+            Updater.absoluteUrl("api/app/apk/1")
+        )
+        assertEquals(
+            "https://example.com/stix.apk",
+            Updater.absoluteUrl("https://example.com/stix.apk")
+        )
+    }
+
+    @Test
     fun comparesVersionsNumerically() {
         assertTrue(Updater.compareVersions("1.0.1", "1.0.0") > 0)
         assertTrue(Updater.compareVersions("1.10.0", "1.9.9") > 0)

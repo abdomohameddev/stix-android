@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.FileProvider
 import dev.codixa.stix.BuildConfig
 import dev.codixa.stix.net.Api
@@ -32,10 +33,20 @@ object Updater {
      * installed build is current, throws nothing: a failed check falls back to the
      * GitHub release, and only a total failure surfaces as an error to the caller.
      */
+    private const val TAG = "STIX"
+
     suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
         when (val result = tryPlatform()) {
-            is PlatformResult.Answer -> result.update
-            PlatformResult.Unavailable -> fromGithub()
+            is PlatformResult.Answer -> {
+                Log.i(TAG, "update: platform answered, update=${result.update?.versionName}")
+                result.update
+            }
+            PlatformResult.Unavailable -> {
+                Log.i(TAG, "update: platform unavailable, trying github")
+                val fromGithub = fromGithub()
+                Log.i(TAG, "update: github answered, update=${fromGithub?.versionName}")
+                fromGithub
+            }
         }
     }
 
@@ -54,6 +65,7 @@ object Updater {
             if (code <= 0 || rawUrl.isEmpty()) {
                 PlatformResult.Unavailable
             } else {
+                Log.i(TAG, "update: platform version_code=$code installed=${BuildConfig.VERSION_CODE}")
                 val update = if (code > BuildConfig.VERSION_CODE) {
                     UpdateInfo(code, name, absoluteUrl(rawUrl), o.optString("notes"))
                 } else {

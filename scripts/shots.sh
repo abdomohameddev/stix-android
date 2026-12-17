@@ -45,3 +45,9 @@ echo "about tap: $COORDS"
 if [ -n "$COORDS" ]; then adb shell input tap $COORDS; fi
 sleep 4
 adb exec-out screencap -p > shot-about.png
+
+# تحقق من التحديث, then capture what the check answered
+adb shell input tap 541 722
+sleep 6
+adb exec-out screencap -p > shot-update.png
+adb logcat -d -s STIX:I | tail -20 || true
