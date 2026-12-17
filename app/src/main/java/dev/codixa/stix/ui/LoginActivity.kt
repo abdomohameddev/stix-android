@@ -40,6 +40,29 @@ class LoginActivity : Activity() {
             }
         }, Motion.SPLASH_HOLD_MS)
 
+        val pager = findViewById<ViewPager2>(R.id.onboarding)
+        val slides = listOf(
+            "استيكرات مصرية" to "باكات من ناس زيك، جاهزة تتضاف لواتساب.",
+            "إضافة بضغطة" to "اختار الباك، التطبيق ينزّله وواتساب يسألك تأكيد.",
+            "احفظ اللي يعجبك" to "سجّل دخول عشان محفوظاتك تفضل معاك على أي جهاز."
+        )
+        pager.adapter = OnboardingAdapter(slides)
+        val dots = listOf(
+            findViewById<View>(R.id.dot1),
+            findViewById<View>(R.id.dot2),
+            findViewById<View>(R.id.dot3)
+        )
+        fun paintDots(active: Int) {
+            // the container already flows right to left, so index order matches page order
+            dots.forEachIndexed { index, dot ->
+                dot.setBackgroundResource(if (index == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
+            }
+        }
+        paintDots(0)
+        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = paintDots(position)
+        })
+
         google.setOnClickListener { startGoogleSignIn() }
         skip.setOnClickListener {
             Session.setSkippedLogin(this, true)
