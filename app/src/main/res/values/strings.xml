@@ -71,6 +71,8 @@
     <string name="login_note">بنستخدم حساب جوجل بس عشان نحفظ باكاتك ومحفوظاتك.</string>
     <string name="auth_checking">بنتأكد من الحساب…</string>
     <string name="auth_failed">تسجيل الدخول مكتملش. جرّب تاني أو تابع من غير حساب.</string>
+    <string name="auth_expired">الرابط انتهت صلاحيته. بنبدأ تسجيل الدخول تاني.</string>
+    <string name="auth_inactive">الحساب ده مش مفعّل على المنصة.</string>
     <string name="auth_no_browser">مفيش متصفح على الجهاز يفتح تسجيل الدخول. تقدر تتصفح من غير حساب.</string>
 
     <string name="nav_explore">استكشف</string>

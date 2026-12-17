@@ -35,9 +35,20 @@ class AuthCallbackActivity : Activity() {
         }
 
         scope.launch {
-            val cookie = Api.exchangeCode(code)
+            val result = Api.exchangeCode(code)
+            val cookie = result.cookie
             if (cookie.isNullOrBlank()) {
-                status.text = getString(R.string.auth_failed)
+                when (result.status) {
+                    410 -> {
+                        status.text = getString(R.string.auth_expired)
+                        startActivity(Intent(this@AuthCallbackActivity, LoginActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK))
+                        finish()
+                    }
+                    403 -> status.text = getString(R.string.auth_inactive)
+                    401 -> status.text = getString(R.string.auth_failed)
+                    else -> status.text = getString(R.string.auth_failed)
+                }
                 return@launch
             }
             Session.save(this@AuthCallbackActivity, cookie, null)

@@ -67,7 +67,9 @@ object Api {
      * Trades the one-time code from stix://auth for a session cookie.
      * Returns the cookie string to keep, or null when the exchange failed.
      */
-    suspend fun exchangeCode(code: String): String? = withContext(Dispatchers.IO) {
+    data class ExchangeResult(val status: Int, val cookie: String?)
+
+    suspend fun exchangeCode(code: String): ExchangeResult = withContext(Dispatchers.IO) {
         val conn = open("$BASE/api/auth/exchange", null)
         try {
             conn.requestMethod = "POST"
@@ -82,13 +84,13 @@ object Api {
             } catch (e: Exception) {
                 // no body
             }
-            if (status !in 200..299) return@withContext null
+            if (status !in 200..299) return@withContext ExchangeResult(status, null)
             val cookies = headers["Set-Cookie"]?.mapNotNull { raw ->
                 raw.substringBefore(";").trim().takeIf { it.contains("=") }
             }
-            cookies?.joinToString("; ")?.takeIf { it.isNotBlank() }
+            ExchangeResult(status, cookies?.joinToString("; ")?.takeIf { it.isNotBlank() })
         } catch (e: Exception) {
-            null
+            ExchangeResult(0, null)
         } finally {
             conn.disconnect()
         }

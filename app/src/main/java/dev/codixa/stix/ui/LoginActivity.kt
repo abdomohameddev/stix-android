@@ -67,7 +67,7 @@ class LoginActivity : Activity() {
 
     /** Google runs in the user's browser; the platform sends the result to stix://auth. */
     private fun startGoogleSignIn() {
-        val url = Uri.parse("${Api.BASE}/api/auth/google?redirect=stix://auth")
+        val url = Uri.parse("${Api.BASE}/api/auth/google?redirect=stix%3A%2F%2Fauth")
         try {
             CustomTabsIntent.Builder()
                 .setShowTitle(true)
