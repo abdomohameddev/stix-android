@@ -4,23 +4,28 @@ set -euxo pipefail
 API=https://stix.codixa-labs.workers.dev
 
 adb install -r apk/app-release.apk
-adb shell am force-stop dev.codixa.stix || true
+# keep the system's ANR/crash dialogs off the recording
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell pm clear dev.codixa.stix || true
 sleep 2
 
-# record the cold launch, the auth entrance, guest entry and two tab switches
-adb shell screenrecord --size 720x1560 --bit-rate 4000000 --time-limit 26 /sdcard/rec.mp4 &
+# cold launch -> auth entrance -> guest entry -> two tab switches, recorded
+adb shell screenrecord --size 720x1560 --bit-rate 5000000 --time-limit 41 /sdcard/rec.mp4 &
 REC=$!
 sleep 2
 adb shell am start -n dev.codixa.stix/.ui.LoginActivity
-sleep 8
+sleep 13
 adb exec-out screencap -p > shot-login.png
-adb shell input tap 540 1911
-sleep 6
+# «تصفح بدون حساب»
+adb shell input tap 540 1975
+sleep 16
 adb exec-out screencap -p > shot-home.png
-adb shell input tap 724 2158
+# استكشف tab
+adb shell input tap 756 2180
 sleep 4
 adb exec-out screencap -p > shot-explore.png
-adb shell input tap 351 2158
+# المحفوظات tab
+adb shell input tap 324 2180
 sleep 4
 adb exec-out screencap -p > shot-favorites.png
 wait $REC || true
