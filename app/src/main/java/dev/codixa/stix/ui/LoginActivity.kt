@@ -67,17 +67,14 @@ class LoginActivity : Activity() {
             "احفظ اللي يعجبك" to "سجّل دخول عشان محفوظاتك تفضل معاك على أي جهاز."
         )
         pager.adapter = OnboardingAdapter(slides)
-        val dots = findViewById<LinearLayout>(R.id.dots)
+        val dots = listOf(
+            findViewById<View>(R.id.dot1),
+            findViewById<View>(R.id.dot2),
+            findViewById<View>(R.id.dot3)
+        )
         fun paintDots(active: Int) {
-            dots.removeAllViews()
-            repeat(slides.size) { i ->
-                val dot = View(this)
-                val lp = LinearLayout.LayoutParams(dp(8), dp(8))
-                lp.marginEnd = dp(6)
-                dot.layoutParams = lp
-                dot.setBackgroundResource(if (i == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
-                dot.alpha = if (i == active) 1f else 0.8f
-                dots.addView(dot)
+            dots.forEachIndexed { index, dot ->
+                dot.setBackgroundResource(if (index == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
             }
         }
         paintDots(0)
