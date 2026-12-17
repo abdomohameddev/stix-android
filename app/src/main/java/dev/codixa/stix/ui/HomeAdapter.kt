@@ -84,8 +84,8 @@ class HomeAdapter(
             }
             is Row.TrendRow -> bindTrend(view, row.packs)
             is Row.PackRow -> {
-                val images = imagesFor(row.pack.id)
-                if (images == null) requestDetail(row.pack.id)
+                val images = imagesFor(row.pack.slug)
+                if (images == null) requestDetail(row.pack.slug)
                 PackCard.bind(view, row.pack, images) { onPack(row.pack) }
             }
             is Row.Message -> view.findViewById<TextView>(R.id.message_text).text = row.text
@@ -157,8 +157,8 @@ class HomeAdapter(
         container.removeAllViews()
         val inflater = LayoutInflater.from(view.context)
         packs.take(8).forEach { pack ->
-            val images = imagesFor(pack.id)
-            if (images == null) requestDetail(pack.id)
+            val images = imagesFor(pack.slug)
+            if (images == null) requestDetail(pack.slug)
             val card = inflater.inflate(R.layout.item_pack, container, false)
             val lp = LinearLayout.LayoutParams(dp(168), ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.marginEnd = dp(12)

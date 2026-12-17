@@ -26,7 +26,7 @@ class PackListAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val pack = items[position]
-        PackCard.bind(holder.itemView, pack, imagesFor(pack.id)) { onPack(pack) }
+        PackCard.bind(holder.itemView, pack, imagesFor(pack.slug)) { onPack(pack) }
     }
 
     class Holder(view: android.view.View) : RecyclerView.ViewHolder(view)

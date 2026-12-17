@@ -91,7 +91,7 @@ class MainActivity : Activity() {
         homeList.adapter = homeAdapter
         homeList.setHasFixedSize(false)
 
-        searchAdapter = PackListAdapter({ id -> detailImages[id] }, { openPack(it) })
+        searchAdapter = PackListAdapter({ key -> detailImages[key] }, { openPack(it) })
         val searchList = findViewById<RecyclerView>(R.id.search_list)
         searchList.layoutManager = GridLayoutManager(this, 2)
         searchList.adapter = searchAdapter
@@ -266,7 +266,7 @@ class MainActivity : Activity() {
 
     private fun openPack(pack: PackSummary) {
         val intent = Intent(this, PackActivity::class.java)
-        intent.putExtra(PackActivity.EXTRA_ID, pack.id)
+        intent.putExtra(PackActivity.EXTRA_ID, pack.slug)
         intent.putExtra(PackActivity.EXTRA_NAME, pack.name)
         startActivity(intent)
     }

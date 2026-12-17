@@ -35,7 +35,8 @@ class PackActivity : Activity() {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private lateinit var packId: String
+    private lateinit var lookupKey: String
+    private var identifier: String? = null
     private lateinit var btnAdd: TextView
     private lateinit var statusBox: View
     private lateinit var statusText: TextView
@@ -49,7 +50,7 @@ class PackActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pack)
 
-        packId = intent.getStringExtra(EXTRA_ID).orEmpty()
+        lookupKey = intent.getStringExtra(EXTRA_ID).orEmpty()
         val fallbackName = intent.getStringExtra(EXTRA_NAME).orEmpty()
 
         btnAdd = findViewById(R.id.btn_add)
@@ -76,15 +77,16 @@ class PackActivity : Activity() {
     }
 
     private fun loadDetail() {
-        if (packId.isEmpty()) {
+        if (lookupKey.isEmpty()) {
             showStatus(getString(R.string.err_load))
             return
         }
         btnAdd.isEnabled = false
         scope.launch {
             try {
-                val d = Api.detail(packId)
+                val d = Api.detail(lookupKey)
                 detail = d
+                identifier = d.pack.id
                 bind(d)
                 btnAdd.isEnabled = true
                 refreshAddedState()
@@ -160,8 +162,9 @@ class PackActivity : Activity() {
     }
 
     private fun refreshAddedState() {
+        val id = identifier ?: return
         val installed = WhatsApp.installedPackages(this)
-        val added = installed.any { WhatsApp.isWhitelisted(this, it, packId, authority) }
+        val added = installed.any { WhatsApp.isWhitelisted(this, it, id, authority) }
         btnAdd.text = getString(if (added) R.string.pack_added else R.string.pack_add_wa)
         btnAdd.isEnabled = !added && !busy
         btnAdd.alpha = if (added) 0.55f else 1f
@@ -184,7 +187,7 @@ class PackActivity : Activity() {
 
         scope.launch {
             try {
-                val d = detail ?: Api.detail(packId).also { detail = it }
+                val d = detail ?: Api.detail(lookupKey).also { detail = it; identifier = it.pack.id }
                 val installedPack = PackStore.install(this@PackActivity, d) { done, total ->
                     runOnUiThread {
                         statusProgress.progress = if (total > 0) (done * 100) / total else 0
@@ -212,8 +215,9 @@ class PackActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_ADD) {
             refreshAddedState()
-            val added = WhatsApp.installedPackages(this).any {
-                WhatsApp.isWhitelisted(this, it, packId, authority)
+            val id = identifier
+            val added = id != null && WhatsApp.installedPackages(this).any {
+                WhatsApp.isWhitelisted(this, it, id, authority)
             }
             if (!added) showStatus(getString(R.string.wa_not_added))
         }
