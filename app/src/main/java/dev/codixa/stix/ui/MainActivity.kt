@@ -34,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     private var selectedCategory: String? = null
     private var loading = false
     private var loadError: String? = null
+    private var loadAttempt = 0
 
     private val detailImages = mutableMapOf<String, List<String>>()
     private val detailInFlight = mutableSetOf<String>()
@@ -81,7 +83,8 @@ class MainActivity : Activity() {
                 selectedCategory = slug
                 rebuild()
             },
-            onCta = { scrollToGrid() }
+            onCta = { scrollToGrid() },
+            onRetry = { loadAttempt = 0; load(force = true) }
         )
         val lm = GridLayoutManager(this, 2)
         lm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -184,9 +187,17 @@ class MainActivity : Activity() {
                 categories = cats
                 stats = Api.stats()
                 loading = false
+                loadAttempt = 0
             } catch (e: Exception) {
                 loading = false
                 loadError = getString(R.string.err_load)
+                if (packs.isEmpty() && loadAttempt < 2) {
+                    loadAttempt++
+                    rebuild()
+                    delay(2500)
+                    load(force = true)
+                    return@launch
+                }
             }
             rebuild()
             if (searchInput.text.isNotEmpty()) applySearch(searchInput.text.toString())
@@ -206,7 +217,7 @@ class MainActivity : Activity() {
                 loading -> getString(R.string.pack_loading)
                 else -> getString(R.string.err_load)
             }
-            rows.add(Row.Message(message))
+            rows.add(Row.Message(message, action = loadError != null))
             homeAdapter.submit(rows)
             return
         }

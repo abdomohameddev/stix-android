@@ -19,7 +19,7 @@ sealed interface Row {
     data class SectionRow(val title: String) : Row
     data class TrendRow(val packs: List<PackSummary>) : Row
     data class PackRow(val pack: PackSummary) : Row
-    data class Message(val text: String) : Row
+    data class Message(val text: String, val action: Boolean = false) : Row
 }
 
 class HomeAdapter(
@@ -27,7 +27,8 @@ class HomeAdapter(
     private val requestDetail: (String) -> Unit,
     private val onPack: (PackSummary) -> Unit,
     private val onCategory: (String?) -> Unit,
-    private val onCta: () -> Unit
+    private val onCta: () -> Unit,
+    private val onRetry: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val rows = mutableListOf<Row>()
@@ -88,7 +89,12 @@ class HomeAdapter(
                 if (images == null) requestDetail(row.pack.slug)
                 PackCard.bind(view, row.pack, images) { onPack(row.pack) }
             }
-            is Row.Message -> view.findViewById<TextView>(R.id.message_text).text = row.text
+            is Row.Message -> {
+                view.findViewById<TextView>(R.id.message_text).text = row.text
+                val action = view.findViewById<TextView>(R.id.message_action)
+                action.visibility = if (row.action) View.VISIBLE else View.GONE
+                action.setOnClickListener { onRetry() }
+            }
         }
     }
 

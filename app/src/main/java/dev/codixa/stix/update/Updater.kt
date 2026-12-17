@@ -22,30 +22,55 @@ object Updater {
     private const val GITHUB_LATEST =
         "https://api.github.com/repos/abdomohameddev/stix-android/releases/latest"
 
-    /** Throws on a failed check; returns null when the app is current. */
-    suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
-        val fromApi = tryPlatform()
-        if (fromApi != null) return@withContext fromApi
-        fromGithub()
+    private sealed interface PlatformResult {
+        data class Answer(val update: UpdateInfo?) : PlatformResult
+        data object Unavailable : PlatformResult
     }
 
-    private suspend fun tryPlatform(): UpdateInfo? {
-        val body = try {
-            Api.getTextOrNull("${Api.BASE}/api/app/latest") ?: return null
-        } catch (e: Exception) {
-            return null
+    /**
+     * The platform's release endpoint is the source of truth. Returns null when the
+     * installed build is current, throws nothing: a failed check falls back to the
+     * GitHub release, and only a total failure surfaces as an error to the caller.
+     */
+    suspend fun check(): UpdateInfo? = withContext(Dispatchers.IO) {
+        when (val result = tryPlatform()) {
+            is PlatformResult.Answer -> result.update
+            PlatformResult.Unavailable -> fromGithub()
         }
+    }
+
+    private suspend fun tryPlatform(): PlatformResult {
+        val body = try {
+            Api.getTextOrNull("${Api.BASE}/api/app/latest")
+        } catch (e: Exception) {
+            null
+        } ?: return PlatformResult.Unavailable
+
         return try {
             val o = JSONObject(body)
             val code = o.optInt("version_code", 0)
             val name = o.optString("version_name")
-            val url = o.optString("apk_url")
-            if (code <= 0 || url.isEmpty()) return null
-            if (code <= BuildConfig.VERSION_CODE) return null
-            UpdateInfo(code, name, url, o.optString("notes"))
+            val rawUrl = o.optString("apk_url")
+            if (code <= 0 || rawUrl.isEmpty()) {
+                PlatformResult.Unavailable
+            } else {
+                val update = if (code > BuildConfig.VERSION_CODE) {
+                    UpdateInfo(code, name, absoluteUrl(rawUrl), o.optString("notes"))
+                } else {
+                    null
+                }
+                PlatformResult.Answer(update)
+            }
         } catch (e: Exception) {
-            null
+            PlatformResult.Unavailable
         }
+    }
+
+    /** apk_url is served as a path such as /api/app/apk/1, so resolve it against the API host. */
+    fun absoluteUrl(raw: String): String = when {
+        raw.startsWith("http://") || raw.startsWith("https://") -> raw
+        raw.startsWith("/") -> Api.BASE + raw
+        else -> "${Api.BASE}/$raw"
     }
 
     private suspend fun fromGithub(): UpdateInfo? {
