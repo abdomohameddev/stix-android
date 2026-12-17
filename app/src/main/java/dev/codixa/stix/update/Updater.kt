@@ -29,7 +29,7 @@ object Updater {
         fromGithub()
     }
 
-    private fun tryPlatform(): UpdateInfo? {
+    private suspend fun tryPlatform(): UpdateInfo? {
         val body = try {
             Api.getTextOrNull("${Api.BASE}/api/app/latest") ?: return null
         } catch (e: Exception) {
@@ -48,7 +48,7 @@ object Updater {
         }
     }
 
-    private fun fromGithub(): UpdateInfo? {
+    private suspend fun fromGithub(): UpdateInfo? {
         val conn = URL(GITHUB_LATEST).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
         conn.readTimeout = 20000
