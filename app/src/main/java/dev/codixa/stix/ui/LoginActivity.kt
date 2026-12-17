@@ -73,10 +73,9 @@ class LoginActivity : Activity() {
             findViewById<View>(R.id.dot3)
         )
         fun paintDots(active: Int) {
-            // the pager runs right to left, so the first page lights the last dot
+            // the container already flows right to left, so index order matches page order
             dots.forEachIndexed { index, dot ->
-                val isActive = index == dots.size - 1 - active
-                dot.setBackgroundResource(if (isActive) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
+                dot.setBackgroundResource(if (index == active) R.drawable.bg_dot_on else R.drawable.bg_dot_off)
             }
         }
         paintDots(0)
